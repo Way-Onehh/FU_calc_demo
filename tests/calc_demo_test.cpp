@@ -720,14 +720,22 @@ static void test_splitter() {
         const fui::Vec2 from{left.right() + 2.5f, ms.y + ms.h * 0.5f};
         drag_mouse(win, from, {0.0f, from.y});
         win.layout_now();
-        CHECK_NEAR(ui->leftPane->window_rect().w, 180.0f, 1.0);
+        // leftPane 显式 min-width="340"：拖到最左也停在 340，不会压缩到 180 导致键盘被裁切/压扁
+        CHECK_NEAR(ui->leftPane->window_rect().w, 340.0f, 1.0);
+        // 键盘保持 4 列、完整的 194 高，不出现按钮被压扁或与提示文字重叠
+        CHECK_NEAR(ui->keypad->window_rect().h, 194.0f, 0.5);
+        CHECK_NEAR(ui->k0->window_rect().h, 34.0f, 0.01);
+        CHECK_NEAR(ui->kAdd->window_rect().h, 34.0f, 0.01);
+        CHECK_NEAR(ui->k0->window_rect().y, ui->k1->window_rect().y + 40.0f, 0.5);
+        CHECK(ui->lblHint->window_rect().y >= ui->keypad->window_rect().bottom() + 7.0f);
+        CHECK(ui->lblHint->window_rect().bottom() <= ui->leftPane->window_rect().bottom() - 12.0f + 0.05f);
 
         // 反向拖动立即可恢复
         const fui::Rect left2 = ui->leftPane->window_rect();
         const fui::Vec2 from2{left2.right() + 2.5f, ms.y + ms.h * 0.5f};
         drag_mouse(win, from2, {from2.x + 100.0f, from2.y});
         win.layout_now();
-        CHECK_NEAR(ui->leftPane->window_rect().w, 280.0f, 1.0);
+        CHECK_NEAR(ui->leftPane->window_rect().w, 440.0f, 1.0);
     }
 
     // ---- 窗口缩放 ----

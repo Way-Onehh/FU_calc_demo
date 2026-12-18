@@ -102,3 +102,7 @@
   历史模型并显示 empty-text；状态栏仍为"历史已清空"。
 - **另**：`src/calc_demo.fui` 给 `keypad` 加 `max-width="316"`：左面板被拖宽后键盘仍保持 4 列，
   不会因为 `Panel wrap` 把 20 个按钮摊成一长行；窄于 316 时仍自动换行。
+- **再另**：`leftPane` 加 `min-width="340"`：`Splitter` 的 `min-child-size="180"` 只保证面板宽度下限，
+  但左面板内容（4 列键盘 + 提示）需要约 340 宽；被压到 180 时 `Panel` 默认 `flex-shrink:1` 会把
+  键盘/提示压缩到小于内容高度（按钮被压扁/裁切、文字溢出）。显式 `min-width="340"` 后拖分隔条到最左
+  停在 340，键盘保持完整 4×5、提示不重叠；`rightSplit` 仍按 `min-child-size="80"` 约束。
