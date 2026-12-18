@@ -21,11 +21,22 @@ namespace {
 #ifdef _WIN32
 // GUI 子系统程序默认没有控制台；从终端启动 CLI 模式时复用父进程的终端输出，
 // 双击启动时 AttachConsole 失败，不会弹出新的 cmd 窗口。
+// 已有有效标准句柄（如 stdout/stderr 被重定向或接到管道）时保留，不覆盖。
 void attach_parent_console() {
+    const HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    const HANDLE err = GetStdHandle(STD_ERROR_HANDLE);
+    const bool haveOut = out != nullptr && out != INVALID_HANDLE_VALUE;
+    const bool haveErr = err != nullptr && err != INVALID_HANDLE_VALUE;
+    if (haveOut && haveErr) return;
     if (AttachConsole(ATTACH_PARENT_PROCESS)) {
-        FILE* f = nullptr;
-        freopen_s(&f, "CONOUT$", "w", stdout);
-        freopen_s(&f, "CONOUT$", "w", stderr);
+        if (!haveOut) {
+            FILE* f = nullptr;
+            freopen_s(&f, "CONOUT$", "w", stdout);
+        }
+        if (!haveErr) {
+            FILE* f = nullptr;
+            freopen_s(&f, "CONOUT$", "w", stderr);
+        }
     }
 }
 #endif

@@ -53,6 +53,16 @@ target_link_libraries(fui_calc_demo PRIVATE fui_app fui::render_backend)
 if (MSVC)
     target_compile_options(fui_calc_demo PRIVATE /W4 /permissive-)
 endif()
+if (WIN32)
+    # GUI 子系统：双击/启动时不弹出黑色控制台窗口（CLI 模式通过 attach_parent_console 复用已有终端）。
+    set_target_properties(fui_calc_demo PROPERTIES WIN32_EXECUTABLE TRUE)
+    if (MSVC)
+        target_link_options(fui_calc_demo PRIVATE /ENTRY:mainCRTStartup)
+        # 延迟加载 SDL3.dll：缺失时进程仍能启动，由框架运行时自检弹窗提示而不是系统错误框。
+        target_link_options(fui_calc_demo PRIVATE /DELAYLOAD:SDL3.dll)
+        target_link_libraries(fui_calc_demo PRIVATE delayimp)
+    endif()
+endif()
 add_custom_command(TARGET fui_calc_demo POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "$<TARGET_FILE:SDL3::SDL3>" "$<TARGET_FILE_DIR:fui_calc_demo>")

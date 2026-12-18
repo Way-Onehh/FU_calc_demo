@@ -52,3 +52,53 @@
   窗口当然不会显示图像；查看窗口画面请使用默认 `vk` 后端（`scripts\build.cmd dev|release`，不带 `stub`）。
   另外如果既有的 `build/dev/CMakeCache.txt` 里缓存过 `FUI_RENDER_BACKEND=stub`，切回 vk 需执行
   `scripts\build.cmd dev vk` 或删除 `build/dev` 后重建。
+
+## 4. [已修复] ListView overlay 滚动条拖不动（只跟动一下就被布局打断）
+
+- **现象**：压测列表（10 万行）右侧 overlay 滚动条 thumb 用鼠标按下拖动时，只移动一点点就停住，
+  后续鼠标移动变成行悬停/选中，像"被 item 占用了"。
+- **最小复现**：`ListView::onScrolled` 回调里更新了状态栏文本（`StatusBar::set_message` 内部
+  `invalidate_layout()`），App 主循环下一帧会 `layout_now()`；`ListView::arrange()` 里无条件
+  `dragging_thumb_ = false` 把拖动状态清掉了，于是第二次 `MouseMove` 不再走拖动分支。
+  单测里如果两次 `MouseMove` 之间不调用 `layout_now()` 则不会复现。
+- **修复**（FastUI `src/widgets/list_view.cpp`）：`ListView::arrange()` 不再重置 `dragging_thumb_`。
+  回归测试：`tests/test_main.cpp::test_list_view`（拖动中途 `win.layout_now()` 后继续移动仍滚动）
+  与 `tests/calc_demo_test.cpp::test_stress_model`（拖动中模拟 `layout_now`）。
+
+## 5. [已修复] 非 wrap 的 Label 在窄容器里绘制折行导致文字重叠
+
+- **现象**：把右侧面板拖窄到 180（`min-child-size`）后，帮助区/标题等单行 Label 的文字在绘制阶段
+  被按控件宽度折成多行，但控件高度只有一行，折出的多行与上下相邻文本叠在一起。
+- **根因**：`Label::paint_self` 非 wrap 分支把 `r.w` 作为 `TextEngine::paint` 的 `maxWidth` 传入，
+  `FontTextEngine::paint` 见宽度不足就换行；而 `Label::measure` 非 wrap 是按单行高度的。
+- **修复**（FastUI `src/widgets/widgets.cpp`）：非 wrap 分支传 `kInfinity` 单行绘制（超宽由父容器裁剪；
+  需要截断用 `ellipsis="true"`）。回归测试：`tests/font_text_test.cpp`（窄 Label 字形 quad 的 y 跨度
+  不超过一行）。
+
+## 6. [已修复] 启动时先闪出黑屏/空白窗口；双击 exe 弹出黑色控制台窗口
+
+- **现象**：启动 exe 后窗口先以黑屏/空白露出，随后才出现界面；另外 exe 是控制台子系统，双击时
+  会先弹出一个黑色控制台窗口。
+- **根因**：`App::open()` 以 `desc.hidden=false` 创建窗口并在创建 Vulkan surface / 首次渲染之前
+  就 `show()`，窗口在首帧 present 前已可见；`examples/calc_demo` 的 CMake 未设置
+  `WIN32_EXECUTABLE`。
+- **修复**：
+  - FastUI `src/app/app.cpp`：窗口先以 hidden 创建（`desc.hidden = true`），`App::open()` 记录
+    `show_pending`，等首帧 `PresentResult::Ok` 呈现后再 `plat->show()`（`run()` 与 live-resize 路径
+    都处理）。`open(win, false)` 语义同时修正为真正保持隐藏。
+  - 本仓库 `CMakeLists.txt`：`WIN32` 下设置
+    `WIN32_EXECUTABLE` + `/ENTRY:mainCRTStartup` + `/DELAYLOAD:SDL3.dll` + `delayimp`（与
+    `FU_Calculator` 一致）；CLI 模式由 `main.cpp` 的 `attach_parent_console()` 复用父终端输出，
+    并保留已有重定向/管道句柄。
+
+## 7. [应用行为修正，非框架缺陷] 压测模式下点「清空」后列表仍显示虚拟行
+
+- **现象**：开启「压测 10 万行」后点「清空」，状态栏显示"历史已清空"，但列表仍显示
+  `Row N — 虚拟化按需生成`，看起来清空无效。
+- **原因**：`btnClear` 只清空 `history_model_`，而当前 `ListView` 订阅的是 `VirtualListModel`
+  （10 万行虚拟模型不存历史数据，本来也不该被清空）。
+- **修正**（`src/calc_app.cpp`）：压测模式点「清空」时同时退出压测模式（`stress_mode_=false`、
+  `btnStress->set_checked(false)`、`history->set_model(history_model_)`），可见列表回到已清空的
+  历史模型并显示 empty-text；状态栏仍为"历史已清空"。
+- **另**：`src/calc_demo.fui` 给 `keypad` 加 `max-width="316"`：左面板被拖宽后键盘仍保持 4 列，
+  不会因为 `Panel wrap` 把 20 个按钮摊成一长行；窄于 316 时仍自动换行。

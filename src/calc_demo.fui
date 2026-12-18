@@ -9,7 +9,7 @@
       <Panel id="leftPane" layout="column" gap="8" padding="12" width="340">
         <TextBox id="expr" placeholder="输入表达式，回车计算，如 (1+2)*3"/>
         <Label id="lblResult" class="result" text="= —" ellipsis="true"/>
-        <Panel id="keypad" layout="row" wrap="true" gap="6">
+        <Panel id="keypad" layout="row" wrap="true" gap="6" max-width="316">
           <Button id="kClear" class="key op" text="C" width="72" height="34"/>
           <Button id="kBack"  class="key op" text="←" width="72" height="34"/>
           <Button id="kLParen" class="key op" text="(" width="72" height="34"/>

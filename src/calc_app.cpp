@@ -98,6 +98,13 @@ void CalcApp::wire() {
 
     ui_->btnClear->onClick = [this] {
         history_model_->clear();
+        // 压测模式下界面显示的是 10 万行虚拟模型（不是历史记录）；清空时退出压测模式，
+        // 让可见列表回到已清空的历史模型（显示 empty-text），避免状态栏"历史已清空"却仍显示虚拟行。
+        if (stress_mode_) {
+            stress_mode_ = false;
+            ui_->btnStress->set_checked(false);
+            ui_->history->set_model(std::static_pointer_cast<fui::ListModel>(history_model_));
+        }
         set_status("历史已清空");
     };
 

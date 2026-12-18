@@ -493,6 +493,38 @@ static void test_stress_model() {
     CHECK(ui->status->message() == "已计算：1+2 = 3");
     CHECK(history->visible_range().second == 99999);   // 压测列表未被拉回顶部
 
+    // 压测模式下 overlay 滚动条拖动（thumb 命中优先于行；拖动中途发生布局不能打断拖动）
+    {
+        history->scroll_to_row(1800, fui::ScrollAlign::Start);
+        win.layout_now();
+        const float before = history->scroll_top();
+        const std::vector<int> sel_before = history->selection();
+        const fui::Rect r = history->window_rect();
+        const float vh = r.h;
+        const float contentH = static_cast<float>(100000) * history->item_height();
+        const float maxScroll = contentH - vh;
+        const float th = std::min(r.h, std::max(24.0f, r.h * (vh / contentH)));
+        const float t = before / maxScroll;
+        const float thumbY = r.y + (r.h - th) * t;
+        const fui::Vec2 from{r.right() - 5.0f, thumbY + th * 0.5f};
+        mouse_move(win, from);
+        mouse_down(win, from);
+        mouse_move(win, {from.x, from.y + 10.0f});
+        const float after_first = history->scroll_top();
+        CHECK(after_first > before + 1000.0f);
+        // 模拟 App 主循环：滚动触发 onScrolled → 状态栏 set_message → invalidate_layout → 下一帧重新布局
+        win.layout_now();
+        mouse_move(win, {from.x, from.y + 60.0f});
+        const float after_second = history->scroll_top();
+        CHECK(after_second > after_first + 1000.0f);
+        mouse_up(win, {from.x, from.y + 60.0f});
+        CHECK(ui->status->message().rfind("历史滚动：", 0) == 0);
+        CHECK((history->selection() == sel_before));   // 拖滚动条不应改变选中行
+        win.layout_now();
+        history->scroll_to_row(99999, fui::ScrollAlign::End);
+        win.layout_now();
+    }
+
     // 取消压测
     click(win, ui->btnStress);
     CHECK(app.stress_mode() == false);
@@ -505,6 +537,20 @@ static void test_stress_model() {
     CHECK(history->selection().empty());
     win.layout_now();
     CHECK(history->visible_range().second == 3);       // 切回后能看到 4 条历史
+
+    // 压测模式下点「清空」：退出压测并显示空历史（status 与可见列表一致）
+    click(win, ui->btnStress);
+    CHECK(app.stress_mode() == true);
+    CHECK(ui->btnStress->checked());
+    click(win, ui->btnClear);
+    CHECK(app.stress_mode() == false);
+    CHECK(ui->btnStress->checked() == false);
+    CHECK(history->model() == std::static_pointer_cast<fui::ListModel>(app.history_model()));
+    CHECK(app.history_model()->count() == 0);
+    CHECK(app.history_model()->listener_count() == 1);
+    CHECK(app.stress_model()->listener_count() == 0);
+    CHECK((history->visible_range() == std::pair<int, int>{0, -1}));
+    CHECK(ui->status->message() == "历史已清空");
 }
 
 // ---------------------------------------------------------------------------
@@ -595,6 +641,10 @@ static void test_splitter() {
         win.layout_now();
         CHECK_NEAR(ui->leftPane->window_rect().w, left0.w + 60.0f, 1.0);
         CHECK_NEAR(ui->rightSplit->window_rect().w, right0.w - 60.0f, 1.0);
+        // 左面板变宽后键盘仍保持 4 列（keypad max-width=316），不会摊成一长行
+        CHECK_NEAR(ui->keypad->window_rect().w, 316.0f, 0.5);
+        CHECK_NEAR(ui->kDiv->window_rect().y, ui->k7->window_rect().y, 0.01);
+        CHECK_NEAR(ui->k0->window_rect().y, ui->k1->window_rect().y + 40.0f, 0.5);
         const auto sizes = ui->mainSplit->sizes();
         CHECK(sizes.size() == 2);
         if (sizes.size() == 2) {

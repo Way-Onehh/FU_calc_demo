@@ -5,8 +5,8 @@
 - 表达式求值：递归下降解析（`+ - * /`、一元正负号、括号、小数），纯 C++ 实现与 UI 解耦
 - 按键网格：`Panel layout="row" wrap="true"` 4×5 键盘 + `TextBox` 输入（回车计算）
 - 历史记录：`ListView` + `SimpleListModel`（单击回填、双击/Enter 重算、右键回调、方向键/Home/End 导航、增量搜索）
-- 10 万行压测：`VirtualListModel` 按需生成，验证 `ListView` 虚拟化（只查询可见行）
-- 布局与交互：`Splitter` 嵌套（拖动 / Esc 取消 / 最小尺寸 / set_sizes）、`ScrollView`（滚轮 / 滚动条拖动 / `scroll_to_widget`）
+- 10 万行压测：`VirtualListModel` 按需生成，验证 `ListView` 虚拟化（只查询可见行）；压测模式下点「清空」会退出压测并回到已清空的历史列表（显示空态提示）
+- 布局与交互：`Splitter` 嵌套（拖动 / Esc 取消 / 最小尺寸 / set_sizes）、`ScrollView`（滚轮 / 滚动条拖动 / `scroll_to_widget`）、键盘 `Panel wrap`（`max-width="316"` 保持 4 列，窄于 316 时自动换行）
 - 双模式：`.fui` / `.fstyle` 经 `fui_add_ui` 生成，dev（运行时解析 + 热重载）与 release（纯代码生成）共用同一份代码；`onReloaded` 恢复模型/表达式/分隔条尺寸
 - 运行时自检：启动时检查 `SDL3.dll`、`vulkan-1.dll`
 
@@ -71,7 +71,7 @@ src/calc_expr.h/.cpp      纯 C++ 表达式求值器 + 数字格式化
 src/calc_model.h          VirtualListModel（10 万行按需生成）
 src/calc_app.h/.cpp       CalcApp 控制器（回调挂接、状态恢复、onReloaded 重挂）
 src/main.cpp              入口（GUI / --screenshot / --size / --keys / 运行时自检）
-tests/calc_demo_test.cpp  无窗口验收测试（dev/gen 共用，238 项检查）
+tests/calc_demo_test.cpp  无窗口验收测试（dev/gen 共用，255 项检查）
 SPEC.md                   原始验证规格（来自 FastUI 主仓库内置阶段，供对照参考）
 KNOWN_ISSUES.md           开发中暴露的框架问题记录（均已修复并加回归测试）
 ```
