@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window title="FastUI Calc Demo" width="780" height="500" min-width="600" min-height="420">
+  <Panel id="root" layout="column">
+    <Panel id="toolbar" layout="row" align="center" padding="10 12" gap="8">
+      <Label id="display" class="display" text="0" align="right" ellipsis="true" flex="1"/>
+      <Button id="btnTipEnd" text="帮助到底部" width="120"/>
+    </Panel>
+    <Splitter id="mainSplit" flex="1" orientation="horizontal" handle-size="5" min-child-size="180">
+      <Panel id="leftPane" layout="column" gap="8" padding="12" width="340">
+        <TextBox id="expr" placeholder="输入表达式，回车计算，如 (1+2)*3"/>
+        <Label id="lblResult" class="result" text="= —" ellipsis="true"/>
+        <Panel id="keypad" layout="row" wrap="true" gap="6">
+          <Button id="kClear" class="key op" text="C" width="72" height="34"/>
+          <Button id="kBack"  class="key op" text="←" width="72" height="34"/>
+          <Button id="kLParen" class="key op" text="(" width="72" height="34"/>
+          <Button id="kRParen" class="key op" text=")" width="72" height="34"/>
+          <Button id="k7" class="key" text="7" width="72" height="34"/>
+          <Button id="k8" class="key" text="8" width="72" height="34"/>
+          <Button id="k9" class="key" text="9" width="72" height="34"/>
+          <Button id="kDiv" class="key op" text="/" width="72" height="34"/>
+          <Button id="k4" class="key" text="4" width="72" height="34"/>
+          <Button id="k5" class="key" text="5" width="72" height="34"/>
+          <Button id="k6" class="key" text="6" width="72" height="34"/>
+          <Button id="kMul" class="key op" text="*" width="72" height="34"/>
+          <Button id="k1" class="key" text="1" width="72" height="34"/>
+          <Button id="k2" class="key" text="2" width="72" height="34"/>
+          <Button id="k3" class="key" text="3" width="72" height="34"/>
+          <Button id="kSub" class="key op" text="-" width="72" height="34"/>
+          <Button id="k0" class="key" text="0" width="72" height="34"/>
+          <Button id="kDot" class="key" text="." width="72" height="34"/>
+          <Button id="kEqual" class="key equals" text="=" variant="primary" width="72" height="34"/>
+          <Button id="kAdd" class="key op" text="+" width="72" height="34"/>
+        </Panel>
+        <Spacer flex="1"/>
+        <Label id="lblHint" class="hint" wrap="true"
+               text="按键或直接输入表达式；单击历史行回填，双击/回车重新计算；右键历史查看回调。"/>
+      </Panel>
+      <Splitter id="rightSplit" flex="1" orientation="vertical" handle-size="5" min-child-size="80">
+        <Panel id="historyPane" layout="column" gap="6" padding="8" flex="1">
+          <Panel id="historyHeader" layout="row" align="center" gap="8">
+            <Label id="lblHistory" class="section" text="历史记录"/>
+            <Spacer flex="1"/>
+            <Button id="btnStress" text="压测 10 万行" toggle="true"/>
+            <Button id="btnClear" text="清空" variant="danger"/>
+          </Panel>
+          <ListView id="history" flex="1" item-height="26" selection-mode="single"
+                    empty-text="暂无历史，先算一笔吧"/>
+        </Panel>
+        <ScrollView id="helpScroll" height="160" scroll-y="true" scrollbar="auto">
+          <Panel id="helpContent" layout="column" gap="4" padding="8">
+            <Label id="tip0" class="section" text="使用说明 / 验证清单"/>
+            <Label id="tip1" text="1) 点击按键或输入表达式，回车或等号计算。"/>
+            <Label id="tip2" text="2) 结果自动追加到上方历史列表（ListView + SimpleListModel）。"/>
+            <Label id="tip3" text="3) 单击历史行回填表达式；双击或按 Enter 重新计算。"/>
+            <Label id="tip4" text="4) 历史列表支持方向键 / PageUp / PageDown / Home / End。"/>
+            <Label id="tip5" text="5) 在列表中直接键入字母可增量搜索行首（300ms 内连续输入）。"/>
+            <Label id="tip6" text="6) 右键历史行或空白区，状态栏显示回调结果。"/>
+            <Label id="tip7" text="7) 拖动两条分隔条调整布局；拖动中按 Esc 取消并恢复。"/>
+            <Label id="tip8" text="8) 点击「压测 10 万行」切换虚拟列表模型，滚动应保持流畅。"/>
+            <Label id="tip9" text="9) 本区域可滚动：滚轮、右侧滚动条拖动或点轨道翻页。"/>
+            <Label id="tip10" text="10) 点击顶部「帮助到底部」按钮把最后一行滚入视口（scroll_to_widget）。"/>
+            <Label id="tipLast" class="hint" text="— 帮助到底了 —"/>
+          </Panel>
+        </ScrollView>
+      </Splitter>
+    </Splitter>
+    <StatusBar id="status" message="就绪"/>
+  </Panel>
+</Window>

@@ -1,0 +1,21 @@
+:root {
+  --demo-bg: #1b1c20;
+  --demo-panel: #22242a;
+  --demo-accent: #4f8ff7;
+  --demo-dim: #8b929c;
+}
+Window { background-color: $demo-bg; }
+Panel#root { background-color: $demo-bg; }
+Panel#toolbar { background-color: $demo-panel; }
+Panel#leftPane { background-color: $demo-panel; }
+Panel#historyPane { background-color: $demo-panel; }
+Panel#helpContent { background-color: #1d1f24; }
+Label.display { color: #ffffff; font-size: 24; font-weight: 700; }
+Label.result { color: $demo-accent; font-size: 16; font-weight: 600; }
+Label.section { color: #ffffff; font-size: 13; font-weight: 700; }
+Label.hint { color: $demo-dim; font-size: 12; }
+Button.key { padding: 0 6; border-radius: 5; font-size: 14; }
+Button.key.op { background-color: #2c3038; }
+Button.equals { background-color: $demo-accent; }
+ListView { background-color: #181a1e; selection-background: $demo-accent; }
+ScrollView { background-color: #181a1e; }
