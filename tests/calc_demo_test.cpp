@@ -186,6 +186,20 @@ static void test_styles_and_paint() {
     CHECK_NEAR(ui->lblResult->style().fontSize, 16.0f, 0.01f);
     CHECK_NEAR(ui->lblHint->style().fontSize, 12.0f, 0.01f);
 
+    // 悬停高亮：数字键 / 运算符键 / 等号键在鼠标移入时背景都应有变化
+    auto same_bg = [](const fui::Color& a, const fui::Color& b) {
+        return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+    };
+    const fui::Color digit_bg = ui->k7->style().background;
+    const fui::Color op_bg = ui->kAdd->style().background;
+    const fui::Color eq_bg = ui->kEqual->style().background;
+    mouse_move(app.window(), center_of(ui->k7->window_rect()));
+    CHECK(!same_bg(ui->k7->style().background, digit_bg));
+    mouse_move(app.window(), center_of(ui->kAdd->window_rect()));
+    CHECK(!same_bg(ui->kAdd->style().background, op_bg));
+    mouse_move(app.window(), center_of(ui->kEqual->window_rect()));
+    CHECK(!same_bg(ui->kEqual->style().background, eq_bg));
+
     fui::DrawList dl;
     ui->paint_now(dl);
     CHECK(!dl.commands().empty());

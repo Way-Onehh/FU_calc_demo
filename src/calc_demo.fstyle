@@ -15,7 +15,13 @@ Label.result { color: $demo-accent; font-size: 16; font-weight: 600; }
 Label.section { color: #ffffff; font-size: 13; font-weight: 700; }
 Label.hint { color: $demo-dim; font-size: 12; }
 Button.key { padding: 0 6; border-radius: 5; font-size: 14; }
+Button.key:hover { background-color: #3b4049; }
+Button.key:active { background-color: #2a2e35; }
 Button.key.op { background-color: #2c3038; }
+Button.key.op:hover { background-color: #3b4049; }
+Button.key.op:active { background-color: #262a31; }
 Button.equals { background-color: $demo-accent; }
+Button.equals:hover { background-color: #6aa2ff; }
+Button.equals:active { background-color: #3d7ae0; }
 ListView { background-color: #181a1e; selection-background: $demo-accent; }
 ScrollView { background-color: #181a1e; }

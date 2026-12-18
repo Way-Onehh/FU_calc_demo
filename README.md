@@ -71,7 +71,7 @@ src/calc_expr.h/.cpp      纯 C++ 表达式求值器 + 数字格式化
 src/calc_model.h          VirtualListModel（10 万行按需生成）
 src/calc_app.h/.cpp       CalcApp 控制器（回调挂接、状态恢复、onReloaded 重挂）
 src/main.cpp              入口（GUI / --screenshot / --size / --keys / 运行时自检）
-tests/calc_demo_test.cpp  无窗口验收测试（dev/gen 共用，255 项检查）
+tests/calc_demo_test.cpp  无窗口验收测试（dev/gen 共用，264 项检查）
 SPEC.md                   原始验证规格（来自 FastUI 主仓库内置阶段，供对照参考）
 KNOWN_ISSUES.md           开发中暴露的框架问题记录（均已修复并加回归测试）
 ```

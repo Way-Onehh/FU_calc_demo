@@ -106,3 +106,23 @@
   但左面板内容（4 列键盘 + 提示）需要约 340 宽；被压到 180 时 `Panel` 默认 `flex-shrink:1` 会把
   键盘/提示压缩到小于内容高度（按钮被压扁/裁切、文字溢出）。显式 `min-width="340"` 后拖分隔条到最左
   停在 340，键盘保持完整 4×5、提示不重叠；`rightSplit` 仍按 `min-child-size="80"` 约束。
+
+## 8. [样式漏写 + 默认主题小缺口] 数字键悬停有高亮，运算符/等号/清空按钮没有
+
+- **现象**：鼠标移到数字键上按钮背景变亮，移到 `+ - * / ( ) C ←`、`=`、`清空` 等按钮上不变。
+- **根因**：
+  - CSS 层叠（选择器优先级）：默认主题有 `Button:hover { background-color: $btn-hover; }`（优先级 11），
+    数字键只带 `.key` 类（规则里没写 `background-color`），所以默认 `Button:hover` 生效。
+    而 `Button.key.op`（优先级 21）和 `Button.equals`（优先级 11，但排在默认主题之后）显式设置了
+    `background-color`，悬停时仍是它们胜出，覆盖了 `Button:hover` —— 属于本示例 `.fstyle` 漏写
+    `:hover` / `:active` 规则，不是框架缺陷（框架的 `:hover` 状态与级联按 CSS 子集规则正常工作）。
+  - 默认主题本身有个小缺口：`Button.danger` 排在 `Button:hover` 之后且没有 `Button.danger:hover`
+    （`Button.primary` 有 hover 但没有 `:active`），导致 danger/primary 按钮（如「清空」）的悬停/按下态
+    被同权重的基色规则覆盖。
+- **修复**：
+  - `src/calc_demo.fstyle`：补全 `Button.key:hover/:active`、`Button.key.op:hover/:active`、
+    `Button.equals:hover/:active`。
+  - FastUI `src/core/style.cpp` 默认主题：补 `Button.danger:hover/:active` 与 `Button.primary:active`；
+    回归测试 `tests/test_main.cpp::test_style`（danger/primary 的 hover/active 背景与常态不同）。
+  - 回归测试 `tests/calc_demo_test.cpp::test_styles_and_paint`：鼠标移入数字键/运算符键/等号键后
+    `style().background` 均发生变化。
