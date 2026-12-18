@@ -36,3 +36,19 @@
 - **说明**：`App::run` 每帧都会执行 `layout_now()`，实际运行时没有视觉问题；`tests/test_main.cpp`
   的既有 ScrollView 测试同样是在滚动后显式 `win.layout_now()` 再断言子控件位置。
   CalcDemo 测试里在 `scroll_to_widget` / `scroll_to(0,0)` 之后调用 `win.layout_now()` 再检查视口包含关系。
+
+## 3. [已修复] 点击 exe 启动后窗口空白（首帧从未渲染）
+
+- **现象**：图形界面启动后窗口里没有任何内容（只有空白/未呈现的窗口），移动鼠标/改窗口大小后才出现画面；
+  `--screenshot` 离屏截图正常（所以自动化测试没发现）。
+- **最小复现**：`fui::App app; fui::Window win; ...; app.open(win); app.run();` —— `open()` 末尾调用
+  `win.layout_now()` 会把 `layout_dirty_`/`paint_dirty_` 清为 false，`run()` 首轮判断
+  `dirty = layout_dirty_ || paint_dirty_` 为 false，不渲染也不 present，随后阻塞在 `wait_events()`。
+- **修复**（FastUI `src/app/app.cpp`）：`App::open()` 在 `win.layout_now()` 之后调用
+  `win.mark_paint_dirty()`，确保 `run()` 首轮渲染并呈现首帧；回归测试
+  `tests/app_integration_test.cpp` 断言 `app.open(win)` 后 `win.paint_dirty()` 为 true。
+- **注意（stub 后端限制）**：`FUI_RENDER_BACKEND=stub` 的 CPU 软件光栅化后端不做真实窗口呈现
+  （`SoftSurface::render` 只写内存画布，见 `src/render/stub/soft_device.cpp`），用 stub 构建的 exe
+  窗口当然不会显示图像；查看窗口画面请使用默认 `vk` 后端（`scripts\build.cmd dev|release`，不带 `stub`）。
+  另外如果既有的 `build/dev/CMakeCache.txt` 里缓存过 `FUI_RENDER_BACKEND=stub`，切回 vk 需执行
+  `scripts\build.cmd dev vk` 或删除 `build/dev` 后重建。
